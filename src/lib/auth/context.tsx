@@ -10,8 +10,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { authApi, type LoginPayload, type RegisterPayload, type User } from "@/lib/api";
-import { onUnauthorized } from "@/lib/http/client";
+import {
+  authApi,
+  type LoginPayload,
+  type RegisterPayload,
+  type UpdateProfilePayload,
+  type User,
+} from "@/lib/api";
+import { onUnauthorized, refreshAccessToken } from "@/lib/http/client";
 import { tokenStorage } from "./token";
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
@@ -22,6 +28,8 @@ interface AuthContextValue {
   login: (payload: LoginPayload, options?: { remember?: boolean }) => Promise<User>;
   register: (payload: RegisterPayload) => Promise<User>;
   logout: () => Promise<void>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
+  updateAvatar: (file: File) => Promise<User>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -37,25 +45,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("unauthenticated");
   }, []);
 
-  // 首次进入：本地有 token 就拿它换一次用户信息，恢复登录态
+  // 首次进入：本地有 token 就拿它换用户信息。
+  // access 过期时，请求层会先用 refresh cookie 续期；勾过「记住我」时即使 token 丢了也再试一次。
   useEffect(() => {
-    if (!tokenStorage.get()) {
-      setStatus("unauthenticated");
-      return;
-    }
-
     let cancelled = false;
-    authApi
-      .me()
-      .then((profile) => {
+
+    async function restore() {
+      try {
+        if (!tokenStorage.get()) {
+          const restored =
+            tokenStorage.shouldRememberSession() && (await refreshAccessToken());
+          if (!restored) {
+            if (!cancelled) setStatus("unauthenticated");
+            return;
+          }
+        }
+
+        const profile = await authApi.me();
         if (cancelled) return;
         setUser(profile);
         setStatus("authenticated");
-      })
-      .catch(() => {
+      } catch {
         if (cancelled) return;
         clearSession();
-      });
+      }
+    }
+
+    void restore();
 
     return () => {
       cancelled = true;
@@ -97,9 +113,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
   }, [clearSession]);
 
+  const updateProfile = useCallback(async (payload: UpdateProfilePayload) => {
+    const profile = await authApi.updateProfile(payload);
+    setUser(profile);
+    return profile;
+  }, []);
+
+  const updateAvatar = useCallback(async (file: File) => {
+    const profile = await authApi.updateAvatar(file);
+    setUser(profile);
+    return profile;
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, login, register, logout }),
-    [user, status, login, register, logout]
+    () => ({ user, status, login, register, logout, updateProfile, updateAvatar }),
+    [user, status, login, register, logout, updateProfile, updateAvatar]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

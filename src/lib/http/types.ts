@@ -28,6 +28,8 @@ export interface RequestOptions extends Omit<RequestInit, "body" | "method"> {
   auth?: boolean;
   /** 为 true 时不做统一响应体解包，直接返回原始 JSON */
   raw?: boolean;
+  /** 内部用：refresh 失败后的重试不再二次刷新，避免死循环 */
+  skipAuthRefresh?: boolean;
 }
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;

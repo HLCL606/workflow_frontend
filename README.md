@@ -20,6 +20,8 @@ npm run dev                  # http://localhost:3000
 | `/login` | 登录，含「记住我」（勾选存 localStorage，不勾存 sessionStorage） |
 | `/register` | 注册，成功后自动登录并跳到 `/dashboard` |
 | `/dashboard` | 受保护页占位，用来验证登录链路（可替换成真实业务页） |
+| `/settings` | 设置页，左右分栏；默认进入 `/settings/account` |
+| `/settings/account` | 个人账号，展示资料并可更换头像；改昵称接口还没接，不展示用户 ID |
 | `/` | 重定向到 `/dashboard`，未登录会被守卫送回 `/login` |
 
 ## 目录结构
@@ -32,8 +34,9 @@ src/
 │  │  ├─ login/page.tsx
 │  │  └─ register/page.tsx
 │  ├─ (app)/                  # 需要登录才能进的分组
-│  │  ├─ layout.tsx           # 统一套 <RequireAuth>
-│  │  └─ dashboard/page.tsx
+│  │  ├─ layout.tsx           # 统一套 <RequireAuth> 和顶栏
+│  │  ├─ dashboard/page.tsx
+│  │  └─ settings/            # 左右分栏设置页
 │  ├─ layout.tsx              # 挂 AuthProvider + Toaster
 │  └─ page.tsx
 ├─ components/

@@ -45,7 +45,7 @@ export function BrandPanel() {
           从头跟到尾。
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-          登录 / 注册模块的前端骨架。现在跑在本地假数据上，后端就绪后只换实现，不动页面。
+          登录 / 注册模块的前端骨架。接口层可在 mock 与真实后端之间切换，页面代码保持不变。
         </p>
 
         <ul className="mt-10 flex flex-col gap-6">
