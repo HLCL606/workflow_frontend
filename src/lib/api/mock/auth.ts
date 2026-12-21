@@ -20,6 +20,7 @@ interface StoredUser {
   name: string;
   email: string;
   password: string;
+  avatarUrl?: string;
   createdAt: string;
 }
 
@@ -37,16 +38,30 @@ function delay(ms = LATENCY) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function readDb(): StoredUser[] {
-  if (typeof window === "undefined") return SEED;
+function readStored(): StoredUser[] {
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(DB_KEY);
-    if (!raw) return SEED;
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? [...SEED, ...parsed] : SEED;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return SEED;
+    return [];
   }
+}
+
+function writeStored(users: StoredUser[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(DB_KEY, JSON.stringify(users));
+}
+
+/** 种子账号可被本地资料覆盖，注册账号直接追加 */
+function readDb(): StoredUser[] {
+  const stored = readStored();
+  const overrides = new Map(stored.map((item) => [item.id, item]));
+  const seeded = SEED.map((item) => overrides.get(item.id) ?? item);
+  const extras = stored.filter((item) => !SEED.some((seed) => seed.id === item.id));
+  return [...seeded, ...extras];
 }
 
 function findUser(email: string) {
@@ -54,15 +69,26 @@ function findUser(email: string) {
   return readDb().find((item) => item.email.toLowerCase() === target);
 }
 
-function saveUser(user: StoredUser) {
-  if (typeof window === "undefined") return;
-  const raw = window.localStorage.getItem(DB_KEY);
-  const parsed = raw ? (JSON.parse(raw) as StoredUser[]) : [];
-  window.localStorage.setItem(DB_KEY, JSON.stringify([...parsed, user]));
+function findUserById(userId: string) {
+  return readDb().find((item) => item.id === userId);
 }
 
-function toUser({ id, name, email, createdAt }: StoredUser): User {
-  return { id, name, email, createdAt };
+function saveUser(user: StoredUser) {
+  const stored = readStored().filter((item) => item.id !== user.id);
+  writeStored([...stored, user]);
+}
+
+function toUser({ id, name, email, avatarUrl, createdAt }: StoredUser): User {
+  return { id, name, email, avatarUrl, createdAt };
+}
+
+function requireCurrentUser() {
+  const token = tokenStorage.get();
+  const userId = token ? tokenToUserId(token) : null;
+  if (!userId) throw unauthorized();
+  const user = findUserById(userId);
+  if (!user) throw unauthorized();
+  return user;
 }
 
 /** token 里塞用户 id，me() 时再解出来 */
@@ -111,18 +137,20 @@ export const mockAuthApi: AuthApi = {
 
   async me(): Promise<User> {
     await delay(200);
-
-    const token = tokenStorage.get();
-    const userId = token ? tokenToUserId(token) : null;
-    if (!userId) throw unauthorized();
-
-    const user = readDb().find((item) => item.id === userId);
-    if (!user) throw unauthorized();
-
-    return toUser(user);
+    return toUser(requireCurrentUser());
   },
 
   async logout(): Promise<void> {
     await delay(150);
+  },
+
+  async updateProfile(): Promise<User> {
+    await delay(150);
+    throw new ApiError("修改昵称接口还没接，入口先留在这里", { code: 501, status: 501 });
+  },
+
+  async updateAvatar(): Promise<User> {
+    await delay(150);
+    throw new ApiError("修改头像接口还没接，入口先留在这里", { code: 501, status: 501 });
   },
 };

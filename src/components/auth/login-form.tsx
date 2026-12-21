@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,23 +11,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/auth/password-input";
 import { useAuth } from "@/lib/auth/context";
+import { rememberedCredentials } from "@/lib/auth/token";
 import { getErrorMessage } from "@/lib/http/errors";
 import { hasErrors, validateLogin, type LoginValues } from "@/lib/validators/auth";
 
 const EMPTY: LoginValues = { email: "", password: "" };
+const emptySubscribe = () => () => {};
+
+let rememberedSnapshot: LoginValues | null = null;
+let rememberedSnapshotKey = "";
+
+function getRememberedSnapshot(): LoginValues | null {
+  const saved = rememberedCredentials.get();
+  const key = saved ? `${saved.email}\0${saved.password}` : "";
+  if (key === rememberedSnapshotKey) return rememberedSnapshot;
+  rememberedSnapshotKey = key;
+  rememberedSnapshot = saved;
+  return saved;
+}
 
 export function LoginForm() {
   const router = useRouter();
   const { login } = useAuth();
+  const saved = useSyncExternalStore(emptySubscribe, getRememberedSnapshot, () => null);
 
-  const [values, setValues] = useState<LoginValues>(EMPTY);
+  const [edited, setEdited] = useState<LoginValues | null>(null);
+  const values = edited ?? saved ?? EMPTY;
   const [errors, setErrors] = useState<Partial<Record<keyof LoginValues, string>>>({});
   const [remember, setRemember] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function update<K extends keyof LoginValues>(key: K, value: LoginValues[K]) {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setEdited((prev) => ({ ...(prev ?? values), [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
     setFormError(null);
   }
@@ -42,10 +58,10 @@ export function LoginForm() {
     setSubmitting(true);
     setFormError(null);
     try {
-      const user = await login(
-        { email: values.email.trim(), password: values.password },
-        { remember }
-      );
+      const email = values.email.trim();
+      const user = await login({ email, password: values.password }, { remember });
+      if (remember) rememberedCredentials.set(email, values.password);
+      else rememberedCredentials.clear();
       toast.success(`欢迎回来，${user.name}`);
       router.replace("/dashboard");
     } catch (error) {

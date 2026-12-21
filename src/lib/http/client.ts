@@ -49,10 +49,18 @@ function parseJson(text: string): unknown {
 
 /** HTTP 非 2xx：优先用后端给的 message，其次用状态码兜底文案 */
 function toHttpError(status: number, payload: unknown): ApiError {
-  const body = payload as Partial<ApiEnvelope<unknown>> | null;
+  const rawMessage = (payload as { message?: unknown } | null)?.message;
+  const messageFromBody =
+    typeof rawMessage === "string"
+      ? rawMessage
+      : Array.isArray(rawMessage)
+        ? rawMessage.filter((item) => typeof item === "string").join("；")
+        : "";
+
   const message =
-    (typeof body?.message === "string" && body.message) ||
-    (typeof (body as { error?: string } | null)?.error === "string" && (body as { error: string }).error) ||
+    messageFromBody ||
+    (typeof (payload as { error?: string } | null)?.error === "string" &&
+      (payload as { error: string }).error) ||
     FALLBACK_MESSAGES[status] ||
     `请求失败（${status}）`;
 
@@ -76,6 +84,46 @@ const FALLBACK_MESSAGES: Record<number, string> = {
  * 唯一的请求出口。所有接口最终都走这里：
  * 拼 URL → 带 token → 超时控制 → 解包统一响应体 → 归一化错误。
  */
+let refreshing: Promise<boolean> | null = null;
+
+/** 用 HttpOnly refresh cookie 换新的 accessToken。并发 401 共用同一次刷新。 */
+export async function refreshAccessToken(): Promise<boolean> {
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const result = await request<{ accessToken: string }>("/auth/refresh", {
+          method: "POST",
+          auth: false,
+          skipAuthRefresh: true,
+        });
+        if (!result?.accessToken) return false;
+        tokenStorage.set(result.accessToken, tokenStorage.isPersistent());
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshing = null;
+      }
+    })();
+  }
+  return refreshing;
+}
+
+async function recoverFromUnauthorized<T>(
+  path: string,
+  options: RequestOptions,
+  error: ApiError,
+): Promise<T> {
+  if (options.auth !== false && !options.skipAuthRefresh && error.isUnauthorized) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      return request(path, { ...options, skipAuthRefresh: true });
+    }
+    unauthorizedHandler?.();
+  }
+  throw error;
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const {
     method = "GET",
@@ -84,6 +132,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     timeout = DEFAULT_TIMEOUT,
     auth = true,
     raw = false,
+    skipAuthRefresh = false,
     headers,
     ...rest
   } = options;
@@ -91,6 +140,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
   const token = auth ? tokenStorage.get() : null;
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
   let response: Response;
   try {
@@ -102,11 +152,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       credentials: "include",
       headers: {
         Accept: "application/json",
-        ...(body === undefined ? null : { "Content-Type": "application/json" }),
+        // FormData 不能手动写 Content-Type，浏览器要自己带 multipart boundary
+        ...(body === undefined || isFormData ? null : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : null),
         ...headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     });
   } catch (error) {
     const aborted = error instanceof DOMException && error.name === "AbortError";
@@ -124,8 +175,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) {
     const error = toHttpError(response.status, payload);
-    if (error.isUnauthorized) unauthorizedHandler?.();
-    throw error;
+    // 登录 / 注册本身也会返回 401/400，这时不能当成「登录态失效」踢去登录页
+    // access 过期时先拿 refresh cookie 换新票，成功就重试原请求
+    return recoverFromUnauthorized(path, { ...options, auth, skipAuthRefresh }, error);
   }
 
   // 空响应体（如 204）直接返回 null
@@ -142,8 +194,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       status: response.status,
       detail: payload,
     });
-    if (error.isUnauthorized) unauthorizedHandler?.();
-    throw error;
+    return recoverFromUnauthorized(path, { ...options, auth, skipAuthRefresh }, error);
   }
 
   return envelope.data as T;

@@ -19,7 +19,8 @@ export interface RegisterValues {
 }
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export const PASSWORD_MIN_LENGTH = 6;
+/** mock 演示账号是 6 位；真实后端要求至少 8 位 */
+export const PASSWORD_MIN_LENGTH = process.env.NEXT_PUBLIC_API_MODE === "http" ? 8 : 6;
 
 export function validateLogin(values: LoginValues): FieldErrors<LoginValues> {
   const errors: FieldErrors<LoginValues> = {};
