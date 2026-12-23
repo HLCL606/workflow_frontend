@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { apiMode } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "登录 · Workflow",
+  title: "登录 · Flowline",
 };
 
 export default function LoginPage() {

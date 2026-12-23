@@ -3,7 +3,7 @@ import Link from "next/link";
 import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
-  title: "注册 · Workflow",
+  title: "注册 · Flowline",
 };
 
 export default function RegisterPage() {

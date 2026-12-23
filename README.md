@@ -18,11 +18,13 @@ npm run dev                  # http://localhost:3000
 | 路由 | 说明 |
 | --- | --- |
 | `/login` | 登录，含「记住我」（勾选存 localStorage，不勾存 sessionStorage） |
-| `/register` | 注册，成功后自动登录并跳到 `/dashboard` |
-| `/dashboard` | 受保护页占位，用来验证登录链路（可替换成真实业务页） |
-| `/settings` | 设置页，左右分栏；默认进入 `/settings/account` |
+| `/register` | 注册，成功后自动登录并跳到 `/apps` |
+| `/apps` | 登录后的应用列表，可搜索；改名和删除走卡片菜单与弹窗 |
+| `/apps/new` | 新建应用的单独页面 |
+| `/dashboard` | 旧地址，进入后重定向到 `/apps` |
+| `/settings` | 设置页；默认进入 `/settings/account` |
 | `/settings/account` | 个人账号，展示资料并可更换头像；改昵称接口还没接，不展示用户 ID |
-| `/` | 重定向到 `/dashboard`，未登录会被守卫送回 `/login` |
+| `/` | 重定向到 `/apps`，未登录会被守卫送回 `/login` |
 
 ## 目录结构
 
@@ -34,9 +36,10 @@ src/
 │  │  ├─ login/page.tsx
 │  │  └─ register/page.tsx
 │  ├─ (app)/                  # 需要登录才能进的分组
-│  │  ├─ layout.tsx           # 统一套 <RequireAuth> 和顶栏
-│  │  ├─ dashboard/page.tsx
-│  │  └─ settings/            # 左右分栏设置页
+│  │  ├─ layout.tsx           # 统一套 <RequireAuth> 和左侧导航
+│  │  ├─ apps/page.tsx
+│  │  ├─ dashboard/page.tsx   # 旧地址，重定向到 /apps
+│  │  └─ settings/            # 设置页
 │  ├─ layout.tsx              # 挂 AuthProvider + Toaster
 │  └─ page.tsx
 ├─ components/

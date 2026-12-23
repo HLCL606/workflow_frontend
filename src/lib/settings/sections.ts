@@ -30,6 +30,7 @@ export interface SettingsSection {
   label: string;
   description: string;
   icon: LucideIcon;
+  keywords: string[];
 }
 
 export interface SettingsGroup {
@@ -49,12 +50,14 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         label: "个人账号",
         description: "查看资料，改昵称和头像的入口已预留",
         icon: UserRound,
+        keywords: ["账号", "昵称", "头像", "邮箱", "资料"],
       },
       {
         id: "security",
         label: "账号安全",
         description: "密码与登录保护",
         icon: Shield,
+        keywords: ["密码", "安全", "登录"],
       },
     ],
   },
@@ -67,12 +70,14 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         label: "画布偏好",
         description: "无限画布的网格、吸附和缩放",
         icon: LayoutGrid,
+        keywords: ["画布", "网格", "缩放", "小地图"],
       },
       {
         id: "nodes",
         label: "节点默认",
         description: "新建节点时套用的默认行为",
         icon: Boxes,
+        keywords: ["节点", "超时", "重试"],
       },
     ],
   },
@@ -85,18 +90,21 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         label: "模型供应商",
         description: "给 LLM 节点准备的模型接入",
         icon: Sparkles,
+        keywords: ["模型", "供应商", "openai", "密钥"],
       },
       {
         id: "api-keys",
         label: "API 密钥",
         description: "外部调用工作流时使用的密钥",
         icon: KeyRound,
+        keywords: ["api", "密钥", "token"],
       },
       {
         id: "members",
         label: "成员",
         description: "邀请同事一起编排流程",
         icon: Users,
+        keywords: ["成员", "邀请", "协作"],
       },
     ],
   },
@@ -109,12 +117,14 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         label: "外观",
         description: "界面主题和语言",
         icon: Palette,
+        keywords: ["外观", "主题", "白天", "黑夜", "深色", "浅色", "语言"],
       },
       {
         id: "notifications",
         label: "通知",
         description: "运行结果和协作提醒",
         icon: Bell,
+        keywords: ["通知", "提醒", "邮件"],
       },
     ],
   },
