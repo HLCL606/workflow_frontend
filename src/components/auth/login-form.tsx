@@ -63,7 +63,7 @@ export function LoginForm() {
       if (remember) rememberedCredentials.set(email, values.password);
       else rememberedCredentials.clear();
       toast.success(`欢迎回来，${user.name}`);
-      router.replace("/dashboard");
+      router.replace("/apps");
     } catch (error) {
       setFormError(getErrorMessage(error, "登录失败，请稍后重试"));
     } finally {

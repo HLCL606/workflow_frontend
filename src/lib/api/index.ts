@@ -25,3 +25,6 @@ export type {
   UpdateProfilePayload,
   User,
 } from "./auth";
+
+export { appsApi } from "./apps";
+export type { WorkflowApp, CreateAppPayload, UpdateAppPayload } from "./apps";

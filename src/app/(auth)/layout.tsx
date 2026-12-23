@@ -1,4 +1,5 @@
 import { BrandPanel } from "@/components/layout/brand-panel";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -6,11 +7,16 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <BrandPanel />
 
       <div className="flex flex-col px-6 py-8 sm:px-10">
-        <div className="flex items-center gap-2 lg:hidden">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-neutral-950 text-xs font-semibold text-white">
-            W
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex size-8 items-center justify-center rounded-md bg-foreground text-[11px] font-semibold text-background">
+              Fl
+            </div>
+            <span className="text-base font-semibold tracking-tight">Flowline</span>
           </div>
-          <span className="text-base font-semibold tracking-tight">Workflow</span>
+          <div className="ml-auto">
+            <ThemeToggle compact />
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10">

@@ -1,41 +1,41 @@
-import { ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { GitBranch, Play, Workflow } from "lucide-react";
 
 const HIGHLIGHTS = [
   {
-    icon: Zap,
-    title: "开箱即用的请求层",
-    description: "统一响应体、超时、错误归一、401 兜底，接口换成真实后端只用改一个环境变量。",
+    icon: Workflow,
+    title: "先把应用收好",
+    description: "每个工作流都是一个应用。登录后先看到自己的列表，再决定从哪一条开始。",
   },
   {
-    icon: ShieldCheck,
-    title: "登录态集中管理",
-    description: "token 存取与路由守卫都收敛在 AuthProvider，页面不关心存储细节。",
+    icon: GitBranch,
+    title: "再把步骤连起来",
+    description: "后面会在无限画布上拖节点、连线，把开始、处理和结束串成一条可保存的流程。",
   },
   {
-    icon: Sparkles,
-    title: "界面按 shadcn 规范来",
-    description: "组件来自 components/ui，改样式改主题变量即可，不需要和业务代码纠缠。",
+    icon: Play,
+    title: "最后真正跑起来",
+    description: "发布之后可以运行，并回看每一次执行结果。现在先把入口和界面铺好。",
   },
 ];
 
 /** 登录 / 注册页左侧的品牌区，移动端隐藏 */
 export function BrandPanel() {
   return (
-    <div className="relative hidden overflow-hidden bg-neutral-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
+    <div className="relative hidden overflow-hidden bg-[oklch(0.2_0.02_55)] lg:flex lg:flex-col lg:justify-between lg:p-12">
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 -left-32 size-[32rem] rounded-full bg-white/10 blur-3xl"
+        className="pointer-events-none absolute -top-40 -left-32 size-[32rem] rounded-full bg-primary/20 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-24 bottom-0 size-[26rem] rounded-full bg-indigo-500/20 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-0 size-[26rem] rounded-full bg-[oklch(0.72_0.1_70)]/20 blur-3xl"
       />
 
       <div className="relative flex items-center gap-2.5 text-white">
-        <div className="flex size-9 items-center justify-center rounded-xl bg-white text-sm font-semibold text-neutral-950">
-          W
+        <div className="flex size-9 items-center justify-center rounded-2xl bg-primary text-sm font-semibold text-primary-foreground">
+          Fl
         </div>
-        <span className="text-lg font-semibold tracking-tight">Workflow</span>
+        <span className="text-lg font-semibold tracking-tight">Flowline</span>
       </div>
 
       <div className="relative max-w-md">
@@ -44,8 +44,8 @@ export function BrandPanel() {
           <br />
           从头跟到尾。
         </h1>
-        <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-          登录 / 注册模块的前端骨架。接口层可在 mock 与真实后端之间切换，页面代码保持不变。
+        <p className="mt-4 text-sm leading-relaxed text-white/65">
+          登录后进入应用列表，再编排、保存并运行自己的流程。
         </p>
 
         <ul className="mt-10 flex flex-col gap-6">
@@ -56,16 +56,14 @@ export function BrandPanel() {
               </div>
               <div>
                 <p className="text-sm font-medium text-white">{title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-400">{description}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/60">{description}</p>
               </div>
             </li>
           ))}
         </ul>
       </div>
 
-      <p className="relative text-xs text-neutral-500">
-        © 2026 Workflow. All rights reserved.
-      </p>
+      <p className="relative text-xs text-white/40">© 2026 Flowline</p>
     </div>
   );
 }

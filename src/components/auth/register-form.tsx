@@ -58,7 +58,7 @@ export function RegisterForm() {
         password: values.password,
       });
       toast.success(`注册成功，欢迎你，${user.name}`);
-      router.replace("/dashboard");
+      router.replace("/apps");
     } catch (error) {
       setFormError(getErrorMessage(error, "注册失败，请稍后重试"));
     } finally {

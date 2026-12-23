@@ -4,13 +4,12 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/context";
 import { getErrorMessage } from "@/lib/http/errors";
 import { AVATAR_ACCEPT, validateAvatarFile, validateNickname } from "@/lib/validators/profile";
-import { InfoRow, SectionShell } from "./section-shell";
+import { InfoRow, SectionShell, SettingRow, SettingsGroup } from "./section-shell";
 
 /** 个人账号：展示资料。头像走直传 + 确认；改昵称接口还没接。 */
 export function AccountPanel() {
@@ -64,38 +63,20 @@ export function AccountPanel() {
   }
 
   return (
-    <SectionShell title="个人账号" description="查看当前登录身份。更换头像后会立即显示新图。">
-      <Card>
-        <CardHeader className="border-b">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              className="group relative size-16 shrink-0 overflow-hidden rounded-full bg-neutral-950 text-lg font-semibold text-white"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="更换头像"
-            >
-              <AvatarFace name={user?.name} email={user?.email} avatarUrl={user?.avatarUrl} />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="size-4" />
-              </span>
-            </button>
-
-            <div className="min-w-0 flex-1">
-              <CardTitle className="truncate">{user?.name ?? "-"}</CardTitle>
-              <CardDescription className="truncate">{user?.email ?? "-"}</CardDescription>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  更换头像
-                </Button>
-                <span className="text-xs text-muted-foreground">支持 JPG / PNG / WEBP，最大 2MB</span>
-              </div>
-            </div>
-          </div>
+    <SectionShell title="个人账号" description="这是设置里的一个分类。头像更换后会立即显示。">
+      <SettingsGroup title="资料">
+        <SettingRow label="头像" description="支持 JPG / PNG / WEBP，最大 2MB。">
+          <button
+            type="button"
+            className="group relative size-14 overflow-hidden rounded-full bg-primary text-base font-semibold text-primary-foreground"
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="更换头像"
+          >
+            <AvatarFace name={user?.name} email={user?.email} avatarUrl={user?.avatarUrl} />
+            <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <Camera className="size-4" />
+            </span>
+          </button>
           <input
             ref={fileInputRef}
             type="file"
@@ -103,13 +84,12 @@ export function AccountPanel() {
             className="hidden"
             onChange={handleAvatarChange}
           />
-        </CardHeader>
+        </SettingRow>
 
-        <CardContent>
-          <form className="flex flex-col gap-4" onSubmit={handleSaveName}>
-            <Field data-invalid={Boolean(nameError)}>
-              <FieldLabel htmlFor="display-name">昵称</FieldLabel>
-              <div className="flex flex-col gap-2 sm:flex-row">
+        <form onSubmit={handleSaveName}>
+          <SettingRow label="昵称" description="2-16 个字符。">
+            <Field data-invalid={Boolean(nameError)} className="w-full sm:w-56">
+              <div className="flex gap-2">
                 <Input
                   id="display-name"
                   name="displayName"
@@ -122,20 +102,20 @@ export function AccountPanel() {
                     setNameError(undefined);
                   }}
                 />
-                <Button type="submit" disabled={!nameDirty} className="sm:w-24">
+                <Button type="submit" disabled={!nameDirty}>
                   保存
                 </Button>
               </div>
               <FieldError>{nameError}</FieldError>
             </Field>
-          </form>
+          </SettingRow>
+        </form>
+      </SettingsGroup>
 
-          <div className="mt-2">
-            <InfoRow label="邮箱" value={user?.email ?? "-"} />
-            <InfoRow label="注册时间" value={createdAt} />
-          </div>
-        </CardContent>
-      </Card>
+      <SettingsGroup title="登录信息">
+        <InfoRow label="邮箱" value={user?.email ?? "-"} />
+        <InfoRow label="注册时间" value={createdAt} />
+      </SettingsGroup>
     </SectionShell>
   );
 }

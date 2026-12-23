@@ -15,6 +15,10 @@ import type { SettingsSectionId } from "@/lib/settings/sections";
 
 /** 按左侧选中的分区渲染右侧内容 */
 export function SettingsSectionView({ section }: { section: SettingsSectionId }) {
+  return <div className="animate-in fade-in duration-200">{renderSection(section)}</div>;
+}
+
+function renderSection(section: SettingsSectionId) {
   switch (section) {
     case "account":
       return <AccountPanel />;

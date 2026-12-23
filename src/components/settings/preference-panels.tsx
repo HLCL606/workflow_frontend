@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   DEFAULT_CANVAS_PREFS,
   DEFAULT_NODE_PREFS,
@@ -18,7 +17,8 @@ import {
   type CanvasPrefs,
   type NodePrefs,
 } from "@/lib/settings/canvas-prefs";
-import { EmptyState, SectionShell } from "./section-shell";
+import { EmptyState, SectionShell, SettingRow, SettingsGroup } from "./section-shell";
+import { cn } from "@/lib/utils";
 
 const ZOOM_OPTIONS: CanvasPrefs["defaultZoom"][] = [50, 75, 100, 125];
 const TIMEOUT_OPTIONS: NodePrefs["defaultTimeoutSec"][] = [30, 60, 120];
@@ -53,28 +53,26 @@ const PROVIDERS = [
   { name: "通义千问", status: "未配置", hint: "中文场景可优先接这个" },
 ];
 
+const THEME_OPTIONS = [
+  { value: "light", label: "白天", icon: Sun },
+  { value: "dark", label: "黑夜", icon: Moon },
+  { value: "system", label: "跟随系统", icon: Monitor },
+] as const;
+
 export function SecurityPanel() {
   return (
     <SectionShell title="账号安全" description="密码修改和登录保护稍后接入，先把入口留好。">
-      <Card>
-        <CardHeader>
-          <CardTitle>修改密码</CardTitle>
-          <CardDescription>当前后端还没有改密接口，表单先禁用。</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel htmlFor="current-password">当前密码</FieldLabel>
-            <Input id="current-password" type="password" disabled placeholder="暂不可用" />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="next-password">新密码</FieldLabel>
-            <Input id="next-password" type="password" disabled placeholder="暂不可用" />
-          </Field>
-          <Button disabled className="w-fit">
-            保存新密码
-          </Button>
-        </CardContent>
-      </Card>
+      <SettingsGroup title="密码">
+        <SettingRow label="当前密码" description="改密接口还没接，表单先禁用。">
+          <Input type="password" disabled placeholder="暂不可用" />
+        </SettingRow>
+        <SettingRow label="新密码">
+          <Input type="password" disabled placeholder="暂不可用" />
+        </SettingRow>
+        <div className="pt-2">
+          <Button disabled>保存新密码</Button>
+        </div>
+      </SettingsGroup>
     </SectionShell>
   );
 }
@@ -91,57 +89,43 @@ export function CanvasPanel() {
   }
 
   return (
-    <SectionShell
-      title="画布偏好"
-      description="这些选项会作用在后面的无限画布上。现在先存在浏览器本地。"
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle>视口与辅助线</CardTitle>
-          <CardDescription>接近 Dify 编排页的默认习惯：网格、吸附、小地图。</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <ToggleRow
-            id="show-grid"
-            label="显示网格"
-            description="在无限画布背景上铺点阵，方便对齐节点。"
-            checked={prefs.showGrid}
-            onCheckedChange={(checked) => update({ showGrid: checked })}
-          />
-          <ToggleRow
-            id="snap-to-grid"
-            label="吸附网格"
-            description="拖动节点时自动贴到最近的网格点。"
-            checked={prefs.snapToGrid}
-            onCheckedChange={(checked) => update({ snapToGrid: checked })}
-          />
-          <ToggleRow
-            id="show-minimap"
-            label="显示小地图"
-            description="右下角预览整张画布，节点变多后更好定位。"
-            checked={prefs.showMinimap}
-            onCheckedChange={(checked) => update({ showMinimap: checked })}
-          />
-
-          <Field>
-            <FieldLabel>默认缩放</FieldLabel>
-            <div className="flex flex-wrap gap-2">
-              {ZOOM_OPTIONS.map((zoom) => (
-                <Button
-                  key={zoom}
-                  type="button"
-                  size="sm"
-                  variant={prefs.defaultZoom === zoom ? "default" : "outline"}
-                  onClick={() => update({ defaultZoom: zoom })}
-                >
-                  {zoom}%
-                </Button>
-              ))}
-            </div>
-            <FieldDescription>打开编排页时的初始缩放比例。</FieldDescription>
-          </Field>
-        </CardContent>
-      </Card>
+    <SectionShell title="画布偏好" description="这些选项会作用在后面的无限画布上。现在先存在浏览器本地。">
+      <SettingsGroup title="视口与辅助线">
+        <ToggleRow
+          id="show-grid"
+          label="显示网格"
+          description="在无限画布背景上铺点阵，方便对齐节点。"
+          checked={prefs.showGrid}
+          onCheckedChange={(checked) => update({ showGrid: checked })}
+        />
+        <ToggleRow
+          id="snap-to-grid"
+          label="吸附网格"
+          description="拖动节点时自动贴到最近的网格点。"
+          checked={prefs.snapToGrid}
+          onCheckedChange={(checked) => update({ snapToGrid: checked })}
+        />
+        <ToggleRow
+          id="show-minimap"
+          label="显示小地图"
+          description="右下角预览整张画布，节点变多后更好定位。"
+          checked={prefs.showMinimap}
+          onCheckedChange={(checked) => update({ showMinimap: checked })}
+        />
+        <SettingRow label="默认缩放" description="打开编排页时的初始缩放比例。">
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {ZOOM_OPTIONS.map((zoom) => (
+              <ChoiceChip
+                key={zoom}
+                active={prefs.defaultZoom === zoom}
+                onClick={() => update({ defaultZoom: zoom })}
+              >
+                {zoom}%
+              </ChoiceChip>
+            ))}
+          </div>
+        </SettingRow>
+      </SettingsGroup>
     </SectionShell>
   );
 }
@@ -159,45 +143,35 @@ export function NodesPanel() {
 
   return (
     <SectionShell title="节点默认" description="新建节点时套用这些默认值，单个节点以后仍可单独改。">
-      <Card>
-        <CardHeader>
-          <CardTitle>运行策略</CardTitle>
-          <CardDescription>先覆盖超时、失败重试和出错是否继续往下走。</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel>默认超时</FieldLabel>
-            <div className="flex flex-wrap gap-2">
-              {TIMEOUT_OPTIONS.map((seconds) => (
-                <Button
-                  key={seconds}
-                  type="button"
-                  size="sm"
-                  variant={prefs.defaultTimeoutSec === seconds ? "default" : "outline"}
-                  onClick={() => update({ defaultTimeoutSec: seconds })}
-                >
-                  {seconds} 秒
-                </Button>
-              ))}
-            </div>
-          </Field>
-
-          <ToggleRow
-            id="retry-on-failure"
-            label="失败后自动重试一次"
-            description="适合偶发的模型超时或网络抖动。"
-            checked={prefs.retryOnFailure}
-            onCheckedChange={(checked) => update({ retryOnFailure: checked })}
-          />
-          <ToggleRow
-            id="continue-on-error"
-            label="节点失败后继续执行下游"
-            description="关闭时，当前节点失败会停住整条流程。"
-            checked={prefs.continueOnError}
-            onCheckedChange={(checked) => update({ continueOnError: checked })}
-          />
-        </CardContent>
-      </Card>
+      <SettingsGroup title="运行策略">
+        <SettingRow label="默认超时" description="单个节点最长等待时间。">
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {TIMEOUT_OPTIONS.map((seconds) => (
+              <ChoiceChip
+                key={seconds}
+                active={prefs.defaultTimeoutSec === seconds}
+                onClick={() => update({ defaultTimeoutSec: seconds })}
+              >
+                {seconds} 秒
+              </ChoiceChip>
+            ))}
+          </div>
+        </SettingRow>
+        <ToggleRow
+          id="retry-on-failure"
+          label="失败后自动重试一次"
+          description="适合偶发的模型超时或网络抖动。"
+          checked={prefs.retryOnFailure}
+          onCheckedChange={(checked) => update({ retryOnFailure: checked })}
+        />
+        <ToggleRow
+          id="continue-on-error"
+          label="节点失败后继续执行下游"
+          description="关闭时，当前节点失败会停住整条流程。"
+          checked={prefs.continueOnError}
+          onCheckedChange={(checked) => update({ continueOnError: checked })}
+        />
+      </SettingsGroup>
     </SectionShell>
   );
 }
@@ -205,21 +179,11 @@ export function NodesPanel() {
 export function ProvidersPanel() {
   return (
     <SectionShell title="模型供应商" description="LLM 节点会从这里读取可用模型。接入能力还没做，先列出常见供应商。">
-      <div className="flex flex-col gap-3">
+      <SettingsGroup>
         {PROVIDERS.map((provider) => (
-          <Card key={provider.name} size="sm">
-            <CardHeader>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <CardTitle>{provider.name}</CardTitle>
-                  <CardDescription>{provider.hint}</CardDescription>
-                </div>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                  {provider.status}
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent>
+          <SettingRow key={provider.name} label={provider.name} description={provider.hint}>
+            <div className="flex items-center justify-end gap-2">
+              <span className="text-xs text-muted-foreground">{provider.status}</span>
               <Button
                 variant="outline"
                 size="sm"
@@ -227,10 +191,10 @@ export function ProvidersPanel() {
               >
                 配置密钥
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </SettingRow>
         ))}
-      </div>
+      </SettingsGroup>
     </SectionShell>
   );
 }
@@ -255,32 +219,37 @@ export function MembersPanel() {
 }
 
 export function AppearancePanel() {
+  const { theme, setTheme } = useTheme();
+
   return (
-    <SectionShell title="外观" description="主题切换还没接，当前固定为浅色界面。">
-      <Card>
-        <CardHeader>
-          <CardTitle>显示</CardTitle>
-          <CardDescription>语言先固定为简体中文。</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel>主题</FieldLabel>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm">浅色</Button>
-              <Button size="sm" variant="outline" disabled>
-                深色
-              </Button>
-              <Button size="sm" variant="outline" disabled>
-                跟随系统
-              </Button>
-            </div>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="locale">语言</FieldLabel>
-            <Input id="locale" value="简体中文" disabled />
-          </Field>
-        </CardContent>
-      </Card>
+    <SectionShell title="外观" description="主题和语言放在这里。白天、黑夜都可以随时切换。">
+      <SettingsGroup title="显示">
+        <SettingRow label="主题" description="选择白天、黑夜，或跟随系统外观。">
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {THEME_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const active = theme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setTheme(option.value)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs transition-colors duration-200",
+                    active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/70"
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </SettingRow>
+        <SettingRow label="语言" description="当前先固定为简体中文。">
+          <Input value="简体中文" disabled className="sm:w-40" />
+        </SettingRow>
+      </SettingsGroup>
     </SectionShell>
   );
 }
@@ -310,16 +279,35 @@ function ToggleRow({
   onCheckedChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border px-3 py-3">
-      <div className="min-w-0">
-        <Label htmlFor={id}>{label}</Label>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-      </div>
+    <SettingRow label={label} description={description}>
       <Checkbox
         id={id}
         checked={checked}
         onCheckedChange={(value) => onCheckedChange(value === true)}
       />
-    </div>
+    </SettingRow>
+  );
+}
+
+function ChoiceChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "rounded-md px-2.5 py-1 text-xs transition-colors duration-200",
+        active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/70"
+      )}
+    >
+      {children}
+    </button>
   );
 }
